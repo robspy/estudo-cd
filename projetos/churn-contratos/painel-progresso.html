@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meu caminho — Projeto de churn</title>
+  <style>
+    :root {
+      --ink:#17231d; --muted:#627067; --paper:#f5f2ea; --card:#fffefa;
+      --green:#176b4d; --green-soft:#e0f0e7; --orange:#b86519;
+      --orange-soft:#fff0db; --blue:#275d87; --blue-soft:#e4eef6;
+      --gray:#e8e6df; --line:#dcd8cc; --shadow:0 12px 32px rgba(30,42,34,.08);
+    }
+    *{box-sizing:border-box} html{scroll-behavior:smooth}
+    body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+    main{width:min(1050px,calc(100% - 28px));margin:auto;padding:28px 0 60px}
+    header,.box,.step{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+    header{padding:30px;border-radius:24px}
+    h1{margin:5px 0 10px;font:800 clamp(34px,6vw,58px)/1.02 Georgia,serif;letter-spacing:-.03em}
+    h2{margin:0 0 10px;font:750 25px/1.2 Georgia,serif}
+    h3{margin:0 0 5px;font-size:19px} p{margin:0 0 10px}
+    .eyebrow{color:var(--green);font-size:12px;font-weight:850;letter-spacing:.11em;text-transform:uppercase}
+    .lead{max-width:780px;color:#435149;font-size:18px}
+    .goal{margin-top:20px;padding:17px 19px;border-radius:15px;color:#fff;background:var(--ink)}
+    .goal strong{display:block;margin-bottom:4px;font-size:19px}
+    .grid{display:grid;gap:16px;margin-top:16px}.grid.three{grid-template-columns:repeat(3,1fr)}.grid.two{grid-template-columns:repeat(2,1fr)}
+    .box{padding:21px;border-radius:18px}.box p:last-child{margin-bottom:0}
+    .deliverable{border-top:5px solid var(--blue)}.deliverable strong{display:block;margin-bottom:5px;color:var(--blue)}
+    .where{border:2px solid var(--orange);background:var(--orange-soft)}
+    .where strong{color:#8d4a10}
+    .section-title{margin:34px 3px 13px}.section-title p{color:var(--muted);max-width:760px}
+    .flow{display:grid;gap:16px}
+    .step{position:relative;display:grid;grid-template-columns:58px 1fr;gap:17px;padding:23px;border-radius:19px}
+    .step:not(:last-child)::after{content:"↓";position:absolute;left:37px;bottom:-21px;z-index:2;color:#8b948e;font-size:24px;font-weight:900}
+    .step.current{border:3px solid var(--orange);box-shadow:0 0 0 5px rgba(184,101,25,.08)}
+    .number{display:grid;place-items:center;width:47px;height:47px;border-radius:50%;color:#fff;background:#7d8680;font-weight:900;font-size:18px}
+    .done .number{background:var(--green)}.current .number{background:var(--orange)}
+    .status{display:inline-block;margin-bottom:8px;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:850;text-transform:uppercase;letter-spacing:.05em}
+    .status.done{color:var(--green);background:var(--green-soft)}.status.now{color:#8d4a10;background:var(--orange-soft)}.status.later{color:var(--blue);background:var(--blue-soft)}
+    .meaning{color:var(--muted);font-size:15px}
+    .columns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+    .mini{padding:14px;border-radius:12px;background:#f1efe8}.mini strong{display:block;margin-bottom:5px}.mini ul{margin:0;padding-left:20px}.mini li{margin:4px 0}
+    .output{margin-top:12px;padding:12px 14px;border-left:4px solid var(--blue);border-radius:0 11px 11px 0;background:var(--blue-soft)}
+    .say{margin-top:10px;color:#3e4c44;font-size:14px}.say strong{color:var(--green)}
+    .next{border:2px solid var(--orange);background:linear-gradient(135deg,#fffaf3,#ffeed5)}
+    .route{counter-reset:item;display:grid;gap:9px}.route div{position:relative;padding:11px 12px 11px 46px;border-radius:11px;background:#f0eee7}.route div:before{counter-increment:item;content:counter(item);position:absolute;left:12px;top:10px;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;color:#fff;background:var(--green);font-weight:850;font-size:12px}
+    .slides{counter-reset:slide;display:grid;gap:8px}.slides div{padding:10px 12px;border-left:4px solid var(--blue);background:#f2f6f9}.slides div:before{counter-increment:slide;content:"Slide " counter(slide) " · ";font-weight:850;color:var(--blue)}
+    .questions{margin:0;padding-left:20px}.questions li{margin:7px 0}
+    .timeline{display:flex;align-items:center;gap:8px;overflow:auto;padding:10px 0}.period{min-width:155px;padding:13px;border-radius:12px;text-align:center;background:var(--gray)}.period.done{background:var(--green-soft)}.period.now{background:var(--orange-soft);border:2px solid var(--orange)}.arrow{font-size:22px;color:var(--muted)}
+    .estimate{color:var(--muted);font-size:14px}.warning{border-left:5px solid var(--orange)}
+    footer{margin-top:28px;color:var(--muted);text-align:center;font-size:12px}
+    @media(max-width:760px){.grid.three,.grid.two,.columns{grid-template-columns:1fr}.step{grid-template-columns:48px 1fr}.step:not(:last-child)::after{left:32px}.timeline{align-items:stretch;flex-direction:column}.arrow{transform:rotate(90deg);align-self:center}}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">Mapa simples do projeto</div>
+    <h1>Do dado à defesa</h1>
+    <p class="lead">Você está construindo um projeto para identificar contratos com risco de cancelamento e explicar como o banco poderia agir antes que o relacionamento do cliente enfraqueça.</p>
+    <div class="goal">
+      <strong>Objetivo final</strong>
+      Entregar uma análise reproduzível, recomendar uma forma de priorização e conseguir defender as escolhas técnicas e de negócio sem depender do código aberto.
+    </div>
+  </header>
+
+  <section class="grid three">
+    <article class="box deliverable"><strong>1 · Projeto técnico</strong><p>Notebooks organizados com análise, target, features, modelo e avaliação.</p></article>
+    <article class="box deliverable"><strong>2 · Apresentação</strong><p>História de aproximadamente 10 minutos: problema, método, achados, decisão e limitações.</p></article>
+    <article class="box deliverable"><strong>3 · Preparação oral</strong><p>Explicar conceitos, escolhas, alternativas e riscos em uma sabatina.</p></article>
+  </section>
+
+  <section class="box where" style="margin-top:16px">
+    <div class="eyebrow">Onde estamos agora</div>
+    <h2>Etapa 4 de 7 · Preparando os dados para o modelo</h2>
+    <p><strong>Já temos:</strong> problema definido, dados auditados, análise de sobrevivência e target.</p>
+    <p><strong>Falta nesta etapa:</strong> construir e auditar as variáveis que o modelo usará. A divisão temporal já foi implementada.</p>
+  </section>
+
+  <div class="section-title">
+    <div class="eyebrow">Visão de uma linha</div>
+    <h2>O caminho inteiro</h2>
+  </div>
+  <div class="timeline" aria-label="Resumo das sete etapas">
+    <div class="period done">1<br><strong>Problema</strong><br>feito</div><span class="arrow">→</span>
+    <div class="period done">2<br><strong>Dados</strong><br>feito</div><span class="arrow">→</span>
+    <div class="period done">3<br><strong>Sobrevivência</strong><br>feito</div><span class="arrow">→</span>
+    <div class="period now">4<br><strong>Base do modelo</strong><br>agora</div><span class="arrow">→</span>
+    <div class="period">5<br><strong>Modelagem</strong><br>depois</div><span class="arrow">→</span>
+    <div class="period">6<br><strong>Decisão</strong><br>depois</div><span class="arrow">→</span>
+    <div class="period">7<br><strong>Apresentar</strong><br>final</div>
+  </div>
+
+  <div class="section-title">
+    <div class="eyebrow">Explicação completa</div>
+    <h2>As sete etapas, sem pular raciocínio</h2>
+    <p>Leia de cima para baixo. Cada caixa termina com o produto concreto que precisa existir antes de avançar.</p>
+  </div>
+
+  <section class="flow">
+    <article class="step done">
+      <div class="number">1</div>
+      <div>
+        <span class="status done">Concluída</span>
+        <h3>Definir o problema</h3>
+        <p class="meaning">Antes do modelo, precisamos saber exatamente o que será previsto e qual decisão receberá essa previsão.</p>
+        <div class="columns">
+          <div class="mini"><strong>O que fizemos</strong><ul><li>Churn = cancelamento de contrato.</li><li>Uma linha principal = um contrato.</li><li>O cliente inteiro será considerado pelas outras relações.</li><li>A análise apoiará ações preventivas.</li></ul></div>
+          <div class="mini"><strong>Por que essa escolha</strong><p>Um cliente pode ter vários contratos. Prever por contrato ajuda a localizar o produto em risco; depois, os sinais podem ser consolidados no cliente.</p></div>
+        </div>
+        <div class="output"><strong>Saída da etapa:</strong> pergunta de negócio e definição de churn escritas no notebook.</div>
+        <p class="say"><strong>Como explicar:</strong> “Quero estimar quais contratos ativos podem cancelar nos próximos seis meses para priorizar ações de retenção considerando também o relacionamento total do cliente.”</p>
+      </div>
+    </article>
+
+    <article class="step done">
+      <div class="number">2</div>
+      <div>
+        <span class="status done">Concluída</span>
+        <h3>Conhecer e validar os dados</h3>
+        <p class="meaning">Confirmar o significado das linhas, das chaves, das datas e dos valores ausentes antes de calcular qualquer indicador.</p>
+        <div class="columns">
+          <div class="mini"><strong>O que fizemos</strong><ul><li>82.793 contratos e 29.939 clientes.</li><li>2.206 cancelamentos com data.</li><li>Datas convertidas corretamente.</li><li>Nenhum cancelamento anterior à contratação.</li><li>Corte global em 03/01/2025.</li></ul></div>
+          <div class="mini"><strong>O que aprendemos</strong><p>Contratos ativos não têm data de cancelamento. Isso não é erro: apenas não observamos ainda o evento. Prazo e taxa podem não se aplicar a alguns produtos.</p></div>
+        </div>
+        <div class="output"><strong>Saída da etapa:</strong> uma base contratual coerente e um catálogo com as tabelas e relacionamentos.</div>
+        <p class="say"><strong>Como explicar:</strong> “Auditei chaves, datas, status e ranges antes da análise; contratos ativos são observações ainda sem evento, não registros incompletos.”</p>
+      </div>
+    </article>
+
+    <article class="step done">
+      <div class="number">3</div>
+      <div>
+        <span class="status done">Concluída</span>
+        <h3>Entender quando o cancelamento acontece</h3>
+        <p class="meaning">A Kaplan–Meier descreve quanto tempo os contratos permanecem ativos e considera corretamente aqueles que ainda não cancelaram.</p>
+        <div class="columns">
+          <div class="mini"><strong>Resultados principais</strong><ul><li>Churn acumulado em 3 meses: 0,68%.</li><li>Em 6 meses: 1,86%.</li><li>Em 12 meses: 4,41%.</li><li>Produtos apresentaram diferenças pequenas, mas detectáveis.</li></ul></div>
+          <div class="mini"><strong>Cuidado de interpretação</strong><p>45,6% dos <em>cancelamentos</em> ocorreram até seis meses. Isso não significa que 45,6% de todos os contratos cancelaram. O denominador muda a conclusão.</p></div>
+        </div>
+        <div class="output"><strong>Saída da etapa:</strong> notebook de sobrevivência com curva geral, comparação por produto e interpretação.</div>
+        <p class="say"><strong>Como explicar:</strong> “Usei Kaplan–Meier porque analisar apenas os cancelados ignoraria os contratos ativos e distorceria o tempo até o evento.”</p>
+      </div>
+    </article>
+
+    <article class="step current">
+      <div class="number">4</div>
+      <div>
+        <span class="status now">Em andamento · estamos aqui</span>
+        <h3>Preparar a base que o modelo receberá</h3>
+        <p class="meaning">Agora transformamos o histórico em uma pergunta preditiva: observar três meses e prever o cancelamento nos seis seguintes.</p>
+        <div class="columns">
+          <div class="mini"><strong>Já fizemos</strong><ul><li>Data de referência = contratação + 3 meses.</li><li>Target = cancelamento nos 6 meses seguintes.</li><li>Somente contratos ativos na referência.</li><li>Somente contratos com futuro completo.</li><li>30.268 linhas e 787 targets positivos (2,60%).</li><li>OOT com embargo: treino 2022Q1–2023Q2, intervalo 2023Q3–2023Q4 e teste 2024Q1.</li></ul></div>
+          <div class="mini"><strong>Ainda falta</strong><ul><li>Auditar e adicionar dados do cliente.</li><li>Criar variáveis da carteira.</li><li>Agregar eventos e transações até a referência.</li><li>Verificar leakage e missing nos novos blocos.</li></ul></div>
+        </div>
+        <div class="output"><strong>Saída esperada:</strong> uma tabela final em que cada linha é um contrato, cada coluna é uma informação disponível na referência e o target está separado.</div>
+        <p class="say"><strong>Como explicar:</strong> “As features olham somente para os três primeiros meses; o target olha para os seis meses futuros. Assim, simulo o que estaria disponível no momento real do alerta.”</p>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="number">5</div>
+      <div>
+        <span class="status later">Ainda não iniciada</span>
+        <h3>Treinar e comparar modelos</h3>
+        <p class="meaning">O modelo aprenderá padrões do passado e produzirá, para cada contrato, uma probabilidade de cancelamento.</p>
+        <div class="columns">
+          <div class="mini"><strong>O que faremos</strong><ul><li>Baseline ingênuo para referência.</li><li>Regressão logística como modelo explicável.</li><li>Adicionar blocos de variáveis gradualmente.</li><li>Gradient boosting como comparação.</li></ul></div>
+          <div class="mini"><strong>Como saberemos se funciona</strong><p>O teste será feito em período futuro que o modelo não utilizou para aprender. Como o churn é raro, acurácia sozinha não será suficiente.</p></div>
+        </div>
+        <div class="output"><strong>Saída esperada:</strong> tabela comparando modelos e um score de risco para cada contrato do teste.</div>
+        <p class="say"><strong>Como explicar:</strong> “Comecei com uma logística interpretável e só mantive um modelo mais complexo se ele trouxe ganho estável fora do tempo.”</p>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="number">6</div>
+      <div>
+        <span class="status later">Ainda não iniciada</span>
+        <h3>Transformar o score em decisão de negócio</h3>
+        <p class="meaning">Uma probabilidade não diz sozinha o que a equipe deve fazer. Precisamos definir uma fila e ações possíveis.</p>
+        <div class="columns">
+          <div class="mini"><strong>O que faremos</strong><ul><li>Medir precision, recall, PR AUC, ROC AUC e KS.</li><li>Escolher uma capacidade de abordagem.</li><li>Analisar erros e diferenças por produto.</li><li>Combinar risco, valor e tipo de ação.</li></ul></div>
+          <div class="mini"><strong>Decisão final</strong><p>Priorizar uma fila única de contratos, mas permitir ações diferentes conforme produto, valor do cliente, risco e custo da intervenção.</p></div>
+        </div>
+        <div class="output"><strong>Saída esperada:</strong> recomendação de política de retenção, com limitações e forma de monitoramento.</div>
+        <p class="say"><strong>Como explicar:</strong> “O threshold foi escolhido pela capacidade e pelo custo dos erros, não automaticamente em 50%.”</p>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="number">7</div>
+      <div>
+        <span class="status later">Entrega final</span>
+        <h3>Organizar, apresentar e defender</h3>
+        <p class="meaning">O projeto só termina quando outra pessoa consegue reproduzi-lo e você consegue explicar as escolhas sem depender de copiar código.</p>
+        <div class="columns">
+          <div class="mini"><strong>Entregáveis</strong><ul><li>Notebooks limpos.</li><li>README do projeto.</li><li>Relatório executivo curto.</li><li>Apresentação de 10 minutos.</li><li>Roteiro de sabatina.</li></ul></div>
+          <div class="mini"><strong>O que você precisará defender</strong><p>Unidade, target, datas, censura, leakage, split temporal, modelo, métricas, threshold, limitações e recomendação.</p></div>
+        </div>
+        <div class="output"><strong>Saída esperada:</strong> um projeto que você apresenta em 10 minutos, resume em 2 e sustenta sob perguntas técnicas.</div>
+        <p class="say"><strong>Como explicar:</strong> a apresentação contará uma decisão apoiada por evidências; o notebook será o suporte técnico, não a história principal.</p>
+      </div>
+    </article>
+  </section>
+
+  <div class="section-title"><div class="eyebrow">Agora, sem olhar o projeto inteiro</div><h2>Somente os próximos três passos</h2></div>
+  <section class="box next">
+    <div class="route">
+      <div><strong>Auditar o M1.</strong> Verificar chaves, missing, cardinalidade e disponibilidade temporal dos dados de cliente.</div>
+      <div><strong>Criar o M2.</strong> Medir produtos ativos e cancelamentos anteriores na data de referência.</div>
+      <div><strong>Medir comportamento.</strong> Adicionar eventos e tendência das transações dos primeiros três meses.</div>
+    </div>
+    <p class="estimate" style="margin-top:13px">Quando esses três passos terminarem, a base estará pronta para treinar a primeira regressão logística.</p>
+  </section>
+
+  <div class="section-title"><div class="eyebrow">Se precisar mostrar ao professor antes do modelo</div><h2>Você já tem uma apresentação parcial possível</h2><p>Ela deve ser apresentada como trabalho em andamento, não como solução preditiva concluída.</p></div>
+  <section class="grid two">
+    <article class="box">
+      <h2>Apresentação parcial · 6 slides</h2>
+      <div class="slides">
+        <div>Problema de negócio e decisão de retenção.</div>
+        <div>Dados, unidade contrato e relacionamento do cliente.</div>
+        <div>Linha do tempo: contratação, referência, target e corte global.</div>
+        <div>Kaplan–Meier e principais resultados.</div>
+        <div>População preditiva e desbalanceamento de 2,60%.</div>
+        <div>Próximos passos, limitações e decisões pendentes.</div>
+      </div>
+    </article>
+    <article class="box">
+      <h2>Apresentação final · o que será acrescentado</h2>
+      <div class="slides">
+        <div>Variáveis criadas e proteção contra leakage.</div>
+        <div>Validação temporal e modelos comparados.</div>
+        <div>Métricas, erros e estabilidade por produto.</div>
+        <div>Fila de priorização e recomendação operacional.</div>
+      </div>
+    </article>
+  </section>
+
+  <div class="section-title"><div class="eyebrow">Preparação para a sabatina</div><h2>Perguntas que você deverá conseguir responder</h2><p>Não é preciso decorar tudo agora. Cada pergunta será treinada quando a etapa correspondente terminar.</p></div>
+  <section class="grid two">
+    <article class="box">
+      <h3>Problema e dados</h3>
+      <ul class="questions"><li>Por que a unidade é contrato e não cliente?</li><li>O que é churn neste projeto?</li><li>O que significa censura?</li><li>Por que usar Kaplan–Meier?</li><li>Qual é a diferença entre corte global e data de referência?</li></ul>
+    </article>
+    <article class="box">
+      <h3>Modelo e decisão</h3>
+      <ul class="questions"><li>O que são feature e target?</li><li>Como você evitou leakage?</li><li>Por que a validação é temporal?</li><li>Por que acurácia pode enganar?</li><li>Como o score vira uma ação de retenção?</li></ul>
+    </article>
+  </section>
+
+  <section class="box warning" style="margin-top:16px">
+    <h2>Como acelerar sem perder aprendizagem</h2>
+    <p>Você não precisa digitar toda a infraestrutura. Pode me pedir para implementar agregações, gráficos e pipelines. Sua autoria ficará nas decisões: definir a lógica, antecipar o resultado, interpretar a saída e defender o trade-off.</p>
+    <p><strong>Um formato útil:</strong> “Implemente este bloco, mas antes me diga qual decisão ele resolve; depois me peça para interpretar o resultado.”</p>
+  </section>
+
+  <footer>Atualizado em 11/08/2026 · Projeto ESTUDO-CD · O mapa será atualizado quando uma etapa mudar de estado.</footer>
+</main>
+</body>
+</html>
