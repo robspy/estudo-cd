@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Churn contratual — apresentação de progresso</title>
+  <style>
+    :root {
+      --ink: #14232b;
+      --muted: #5d6c73;
+      --paper: #f5f2eb;
+      --card: #fffdf8;
+      --teal: #0d5c63;
+      --teal-2: #16858c;
+      --orange: #ed7d31;
+      --red: #b33b2e;
+      --green: #397a57;
+      --line: #d8d3c8;
+      --shadow: 0 18px 55px rgba(20, 35, 43, .14);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; }
+    body {
+      overflow: hidden;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 13% 10%, rgba(237, 125, 49, .13), transparent 28%),
+        radial-gradient(circle at 88% 83%, rgba(13, 92, 99, .15), transparent 34%),
+        var(--paper);
+      font-family: "Segoe UI", Inter, Arial, sans-serif;
+    }
+
+    .deck { width: 100%; height: 100%; position: relative; }
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: none;
+      padding: clamp(32px, 5vw, 72px) clamp(42px, 7vw, 108px) 72px;
+      overflow: auto;
+    }
+    .slide.active { display: flex; flex-direction: column; }
+    .slide::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 8px;
+      height: 100%;
+      background: linear-gradient(var(--orange), var(--teal));
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { font-size: clamp(44px, 6.5vw, 92px); line-height: .98; letter-spacing: -.045em; max-width: 1050px; }
+    h2 { font-size: clamp(32px, 4.3vw, 58px); line-height: 1.02; letter-spacing: -.035em; margin-bottom: 28px; }
+    h3 { font-size: clamp(18px, 2vw, 27px); margin-bottom: 12px; }
+    p, li, td, th { font-size: clamp(16px, 1.55vw, 23px); line-height: 1.42; }
+    small, .small { font-size: clamp(12px, 1.1vw, 16px); line-height: 1.35; }
+    ul { margin: 4px 0 0; padding-left: 1.2em; }
+    li { margin: 8px 0; }
+    strong { color: var(--teal); }
+    code { font-family: Consolas, monospace; background: rgba(13, 92, 99, .08); padding: .1em .3em; border-radius: 5px; }
+
+    .eyebrow {
+      color: var(--orange);
+      text-transform: uppercase;
+      letter-spacing: .14em;
+      font-weight: 800;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+    .subtitle { font-size: clamp(20px, 2.2vw, 32px); color: var(--muted); max-width: 930px; }
+    .accent { color: var(--orange); }
+    .muted { color: var(--muted); }
+    .push { margin-top: auto; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .card {
+      background: rgba(255, 253, 248, .92);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 8px 26px rgba(20, 35, 43, .06);
+    }
+    .card.orange { border-top: 6px solid var(--orange); }
+    .card.teal { border-top: 6px solid var(--teal); }
+    .card.red { border-top: 6px solid var(--red); }
+    .card.green { border-top: 6px solid var(--green); }
+    .kpi { font-size: clamp(34px, 4.4vw, 62px); font-weight: 850; line-height: 1; color: var(--teal); }
+    .kpi-label { margin-top: 8px; color: var(--muted); font-weight: 650; }
+
+    .statement {
+      background: var(--ink);
+      color: white;
+      padding: 24px 28px;
+      border-radius: 18px;
+      font-size: clamp(20px, 2vw, 30px);
+      line-height: 1.35;
+    }
+    .statement strong { color: #9fe4df; }
+    .warning { background: #fff1e8; border-left: 6px solid var(--orange); padding: 16px 20px; border-radius: 10px; }
+
+    .timeline {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr 1fr 2fr 1fr;
+      gap: 8px;
+      align-items: center;
+      margin: 32px 0;
+    }
+    .timeline .node { text-align: center; font-weight: 750; }
+    .timeline .band { padding: 18px 12px; border-radius: 12px; text-align: center; font-weight: 750; }
+    .timeline .observe { background: #dff2ef; color: var(--teal); }
+    .timeline .predict { background: #ffe4d2; color: #8d4212; }
+    .timeline .arrow { height: 3px; background: var(--ink); position: relative; }
+    .timeline .arrow::after { content: ""; position: absolute; right: -1px; top: -5px; border-left: 9px solid var(--ink); border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
+
+    .data-map { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; position: relative; }
+    .table-box { border-radius: 15px; padding: 18px; background: var(--card); border: 1px solid var(--line); }
+    .table-box b { display: block; color: var(--teal); font-size: 21px; margin-bottom: 7px; }
+    .table-box span { color: var(--muted); }
+
+    table { width: 100%; border-collapse: collapse; background: rgba(255,255,255,.58); }
+    th { color: var(--teal); text-align: left; border-bottom: 2px solid var(--teal); padding: 10px 12px; }
+    td { border-bottom: 1px solid var(--line); padding: 9px 12px; }
+    .compact td, .compact th { font-size: clamp(13px, 1.2vw, 18px); padding: 7px 9px; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .bars { display: grid; gap: 16px; margin-top: 18px; }
+    .bar-row { display: grid; grid-template-columns: 140px 1fr 90px; gap: 14px; align-items: center; }
+    .bar-track { background: #e4e0d7; height: 28px; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--teal-2), var(--orange)); min-width: 3px; }
+
+    .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: center; margin-top: 22px; }
+    .flow .step { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 15px 18px; font-weight: 700; text-align: center; }
+    .flow .chev { color: var(--orange); font-size: 30px; font-weight: 900; }
+
+    .matrix { display: grid; grid-template-columns: 90px 1fr 1fr; gap: 5px; max-width: 560px; }
+    .matrix div { padding: 14px; text-align: center; border-radius: 8px; }
+    .matrix .head { background: transparent; font-weight: 800; }
+    .matrix .tn { background: #d6eee3; }
+    .matrix .fp { background: #ffe3cc; }
+    .matrix .fn { background: #ffd8d3; }
+    .matrix .tp { background: #cfe9ef; }
+
+    .heat td { text-align: center; font-weight: 700; }
+    .h0 { background: #f1eee7; color: #6e777a; }
+    .h1 { background: #e3f1ed; }
+    .h2 { background: #bce1d8; }
+    .h3 { background: #72b9ad; color: #082f33; }
+    .h4 { background: #238a88; color: white; }
+    .h5 { background: #0d5c63; color: white; }
+
+    .roadmap { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 28px; }
+    .roadmap .item { position: relative; padding: 18px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); }
+    .roadmap .done { border-top: 6px solid var(--green); }
+    .roadmap .now { border-top: 6px solid var(--orange); }
+    .roadmap .next { border-top: 6px solid #9aa5a8; }
+    .roadmap .tag { font-size: 12px; font-weight: 850; text-transform: uppercase; letter-spacing: .1em; }
+
+    .controls {
+      position: fixed;
+      z-index: 10;
+      right: 22px;
+      bottom: 18px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: rgba(255,253,248,.9);
+      border: 1px solid var(--line);
+      padding: 8px;
+      border-radius: 99px;
+      backdrop-filter: blur(8px);
+      box-shadow: var(--shadow);
+    }
+    button { border: 0; border-radius: 99px; padding: 8px 13px; cursor: pointer; color: white; background: var(--teal); font-weight: 800; }
+    button:hover { background: var(--orange); }
+    #counter { min-width: 58px; text-align: center; font-weight: 800; }
+    .progress { position: fixed; z-index: 11; left: 0; bottom: 0; height: 5px; background: var(--orange); transition: width .2s ease; }
+
+    @media (max-width: 900px) {
+      .grid-3, .grid-4, .roadmap { grid-template-columns: 1fr 1fr; }
+      .timeline { grid-template-columns: 1fr; }
+      .timeline .arrow { width: 3px; height: 24px; margin: auto; }
+      .timeline .arrow::after { right: -5px; top: auto; bottom: -1px; border-top: 9px solid var(--ink); border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 0; }
+    }
+
+    @media print {
+      body { overflow: visible; background: white; }
+      .deck { height: auto; }
+      .slide, .slide.active { position: relative; display: flex; width: 100%; height: 100vh; page-break-after: always; overflow: hidden; }
+      .controls, .progress { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck" id="deck">
+    <section class="slide active">
+      <div class="eyebrow">Churn contratual • MVP de inteligência para retenção</div>
+      <h1>Antecipar o <span class="accent">cancelamento</span> para proteger o relacionamento</h1>
+      <p class="subtitle">Um projeto para reconhecer sinais de enfraquecimento do cliente e transformar risco em uma fila preventiva de atuação.</p>
+      <div class="push grid-3">
+        <div class="card teal"><div class="kpi">82.793</div><div class="kpi-label">contratos analisados na fonte</div></div>
+        <div class="card orange"><div class="kpi">6 meses</div><div class="kpi-label">de horizonte para antecipação</div></div>
+        <div class="card green"><div class="kpi">1 decisão</div><div class="kpi-label">quem priorizar para retenção</div></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">01 • Problema e decisão</div>
+      <h2>O cancelamento de um produto pode ser o início da perda do relacionamento</h2>
+      <div class="grid-2">
+        <div class="card teal">
+          <h3>Pergunta analítica</h3>
+          <p>Quais contratos apresentam risco de cancelamento após os primeiros meses de relacionamento?</p>
+        </div>
+        <div class="card orange">
+          <h3>Decisão apoiada</h3>
+          <p>Priorizar contratos e clientes para atuação preventiva de políticas, produtos, atendimento e comercial.</p>
+        </div>
+        <div class="card">
+          <h3>Unidade principal</h3>
+          <p><strong>Contrato.</strong> Um cliente pode possuir vários produtos e cancelar apenas um deles.</p>
+        </div>
+        <div class="card">
+          <h3>Visão complementar</h3>
+          <p><strong>Cliente.</strong> Histórico da carteira, atividade e receita podem explicar o risco dos contratos remanescentes.</p>
+        </div>
+      </div>
+      <p class="statement push">Hipótese: antes do cancelamento pode haver <strong>enfraquecimento do relacionamento</strong> — menor movimentação, queda de receita, menos eventos e cancelamentos anteriores.</p>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">02 • Fontes e granularidades</div>
+      <h2>Bases efetivamente usadas até esta etapa</h2>
+      <div class="data-map">
+        <div class="table-box"><b>produtos_contratados.csv</b><span><strong>1 linha por contrato</strong><br>produto, datas, valor, prazo e juros<br>chaves: <code>contrato_id</code> e <code>cliente_id</code></span></div>
+        <div class="table-box"><b>clientes.csv</b><span><strong>1 linha por cliente</strong><br>idade, renda, canal, segmento e data de cadastro<br>chave: <code>cliente_id</code></span></div>
+      </div>
+      <div class="flow">
+        <div class="step">produtos_contratados<br><span class="muted">muitos contratos</span></div>
+        <div class="chev">›</div>
+        <div class="step"><code>produtos_contratados.cliente_id<br>= clientes.cliente_id</code></div>
+        <div class="chev">›</div>
+        <div class="step">clientes<br><span class="muted">um cadastro por cliente</span></div>
+      </div>
+      <div class="grid-2 push">
+        <div class="card teal"><h3>Resultado do cruzamento</h3><p>A base M1 continua com <strong>uma linha por contrato</strong>, agora acrescida do contexto cadastral do respectivo cliente.</p></div>
+        <div class="card"><h3>Identificador preservado</h3><p><code>contrato_id</code> identifica cada linha, mas não foi a chave do cruzamento nem uma feature do modelo.</p></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">03 • Formulação temporal</div>
+      <h2>Observar três meses para prever os seis seguintes</h2>
+      <div class="timeline">
+        <div class="node">Contratação</div>
+        <div class="band observe">3 meses<br>observação</div>
+        <div class="node">Data de<br>referência</div>
+        <div class="band predict">6 meses<br>horizonte do target</div>
+        <div class="node">Fim do<br>target</div>
+      </div>
+      <div class="grid-3">
+        <div class="card teal"><h3>Target = 1</h3><p>Cancelou no horizonte de seis meses.</p></div>
+        <div class="card"><h3>Target = 0</h3><p>Permaneceu sem cancelamento durante o horizonte completo.</p></div>
+        <div class="card orange"><h3>Corte</h3><p><strong>31/12/2024</strong>. Só entram contratos com target totalmente observável.</p></div>
+      </div>
+      <p class="warning push"><strong>Proteção contra leakage:</strong> dar ao modelo <code>data_cancelamento</code> ou <code>status_contrato</code> seria entregar a resposta que ele deve prever. Essas colunas constroem o target, mas nunca entram nas features.</p>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">04 • Notebook 01 — Sobrevivência</div>
+      <h2>Por que Kaplan–Meier antes da classificação?</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Se eu olhar somente os cancelados</h3>
+          <div class="kpi">199 dias</div>
+          <p class="muted">mediana até o cancelamento</p>
+          <p>45,6% ocorreram até 6 meses, mas essa conta considera apenas os <strong>2.206 eventos</strong> e descarta quem seguia ativo.</p>
+        </div>
+        <div class="card teal">
+          <h3>Com Kaplan–Meier: carteira completa</h3>
+          <div class="bars">
+            <div class="bar-row"><span>3 meses</span><div class="bar-track"><div class="bar-fill" style="width:15.5%"></div></div><b>0,69%</b></div>
+            <div class="bar-row"><span>6 meses</span><div class="bar-track"><div class="bar-fill" style="width:42.2%"></div></div><b>1,88%</b></div>
+            <div class="bar-row"><span>12 meses</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><b>4,45%</b></div>
+          </div>
+          <p class="small muted">Usa o tempo observado dos cancelados e também dos contratos que permaneciam ativos no corte.</p>
+        </div>
+      </div>
+      <div class="statement push"><strong>Motivo da escolha:</strong> os 80.584 contratos ativos são censurados — sabemos até quando sobreviveram, não se nunca cancelarão. Kaplan–Meier aproveita essa informação e estima a probabilidade de um contrato permanecer ativo ao longo do tempo, sem distorcer a análise ao excluir a maior parte da carteira.</div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">05 • Notebook 02 — Base de modelagem</div>
+      <h2>O embargo garante que o teste aconteça depois do aprendizado</h2>
+      <div class="roadmap">
+        <div class="item done"><span class="tag">Treino</span><h3>2022Q1–2023Q2</h3><p>10.485 contratos<br>268 churns</p></div>
+        <div class="item now"><span class="tag">Embargo</span><h3>2023Q3–Q4</h3><p>Não entra no treino nem no teste.</p></div>
+        <div class="item next"><span class="tag">Teste OOT</span><h3>2024Q1</h3><p>8.145 contratos<br>208 churns</p></div>
+        <div class="item next"><span class="tag">Incompletos</span><h3>2024Q2+</h3><p>Sem seis meses completos.</p></div>
+        <div class="item done"><span class="tag">Qualidade</span><h3>Datas</h3><p>3 contratos excluídos por incoerência temporal do cliente.</p></div>
+      </div>
+      <div class="statement"><strong>Por que existe essa distância?</strong> Cada contrato do treino precisa de 3 meses de observação e mais 6 meses para conhecermos seu target. O embargo permite que esses desfechos terminem antes do momento em que os contratos do teste são avaliados, preservando a ordem passado → futuro.</div>
+      <div class="grid-2 push">
+        <div class="card"><h3>Taxa de churn no treino</h3><div class="kpi">2,56%</div></div>
+        <div class="card"><h3>Taxa de churn no teste</h3><div class="kpi">2,55%</div></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">06 • Features e decisões</div>
+      <h2>Do contrato ao contexto cadastral — ainda sem comportamento</h2>
+      <div class="grid-2">
+        <div class="card teal">
+          <h3>M0 • Contrato</h3>
+          <ul>
+            <li>log do valor contratado</li>
+            <li>prazo em meses</li>
+            <li>taxa de juros mensal</li>
+            <li>produto</li>
+          </ul>
+        </div>
+        <div class="card orange">
+          <h3>M1 • M0 + cadastro</h3>
+          <ul>
+            <li>idade e tempo de relacionamento</li>
+            <li>log da renda e indicador de renda ausente</li>
+            <li>canal de aquisição e segmento</li>
+          </ul>
+        </div>
+      </div>
+      <div class="grid-3 push">
+        <div class="card red"><h3>Fora de X</h3><p>IDs, cancelamento e status: identificação ou leakage.</p></div>
+        <div class="card red"><h3>Score interno</h3><p>Excluído por ausência de referência temporal e definição segura.</p></div>
+        <div class="card"><h3>Zona</h3><p>Sem diferença material para priorização; não entrou no baseline.</p></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">07 • Notebook 03 — Pipeline</div>
+      <h2>Todo tratamento aprende somente no treino</h2>
+      <div class="flow">
+        <div class="step">Nulos numéricos<br><span class="muted">mediana</span></div><div class="chev">›</div>
+        <div class="step">Variáveis contínuas<br><span class="muted">StandardScaler</span></div><div class="chev">›</div>
+        <div class="step">Categorias<br><span class="muted">one-hot</span></div><div class="chev">›</div>
+        <div class="step">Ausências<br><span class="muted">indicadores 0/1</span></div><div class="chev">›</div>
+        <div class="step">Modelo<br><span class="muted">fit / predict_proba</span></div>
+      </div>
+      <div class="grid-3 push">
+        <div class="card"><h3>Baseline ingênuo</h3><p>Prevê sempre não churn.</p></div>
+        <div class="card teal"><h3>Regressão logística</h3><p>Simples, probabilística e interpretável.</p></div>
+        <div class="card orange"><h3>Random Forest</h3><p>Testa relações não lineares e interações.</p></div>
+      </div>
+      <p class="small muted">Transformações do teste usam medianas, escalas e categorias aprendidas no treino.</p>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">08 • Primeiro diagnóstico dos modelos</div>
+      <h2>Acurácia alta não significou encontrar churn</h2>
+      <div class="grid-2">
+        <div>
+          <table class="compact">
+            <thead><tr><th>Modelo</th><th class="num">Recall</th><th class="num">AUC</th><th class="num">KS</th></tr></thead>
+            <tbody>
+              <tr><td>Baseline</td><td class="num">0%</td><td class="num">0,500</td><td class="num">0,000</td></tr>
+              <tr><td>Logística M0</td><td class="num">0%</td><td class="num">0,481</td><td class="num">0,016</td></tr>
+              <tr><td>Logística M1</td><td class="num">0%</td><td class="num">0,511</td><td class="num">0,065</td></tr>
+            </tbody>
+          </table>
+          <p class="small muted">Threshold padrão de 0,5 no teste temporal.</p>
+        </div>
+        <div class="matrix">
+          <div></div><div class="head">Prevê 0</div><div class="head">Prevê 1</div>
+          <div class="head">Real 0</div><div class="tn"><b>TN</b><br>7.937</div><div class="fp"><b>FP</b><br>0</div>
+          <div class="head">Real 1</div><div class="fn"><b>FN</b><br>208</div><div class="tp"><b>TP</b><br>0</div>
+        </div>
+      </div>
+      <div class="statement push"><strong>Acurácia de 97,45%</strong> veio de acertar a classe majoritária. AUC próxima de 0,5 mostrou que as features atuais quase não ordenam churns acima de não churns.</div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">09 • Estudo de threshold</div>
+      <h2>O threshold equilibra identificação de churn e falsos alertas</h2>
+      <table class="compact heat">
+        <thead><tr><th>Modelo</th><th>Threshold</th><th>Precision<br><span class="small">alertas corretos</span></th><th>Recall<br><span class="small">churns identificados</span></th><th>F1</th><th>Contratos sinalizados</th></tr></thead>
+        <tbody>
+          <tr><td>Logística</td><td>3,0%</td><td class="h1">2,33%</td><td class="h1">19,8%</td><td class="h1">4,17%</td><td class="h2">21,7%</td></tr>
+          <tr><td>Logística</td><td>2,2%</td><td class="h1">2,54%</td><td class="h4">67,5%</td><td class="h1">4,90%</td><td class="h4">67,9%</td></tr>
+          <tr><td>Logística</td><td>1,2%</td><td class="h1">2,56%</td><td class="h5">100%</td><td class="h1">5,00%</td><td class="h5">99,8%</td></tr>
+          <tr><td>Random Forest</td><td>3,0%</td><td class="h1">2,53%</td><td class="h2">22,8%</td><td class="h1">4,55%</td><td class="h2">23,0%</td></tr>
+          <tr><td>Random Forest</td><td>2,5%</td><td class="h1">2,66%</td><td class="h3">46,3%</td><td class="h1">5,03%</td><td class="h3">44,4%</td></tr>
+          <tr><td>Random Forest</td><td>2,2%</td><td class="h1">2,65%</td><td class="h4">63,8%</td><td class="h1">5,09%</td><td class="h4">61,5%</td></tr>
+        </tbody>
+      </table>
+      <div class="grid-3 push">
+        <div class="card"><h3>Resultado observado</h3><p>20 contratos cancelam. O modelo sinaliza 50: acerta 10 e gera 40 falsos alertas.</p></div>
+        <div class="card teal"><h3>Recall = 10 ÷ 20 = 50%</h3><p>O modelo identificou metade dos cancelamentos que realmente aconteceram.</p></div>
+        <div class="card orange"><h3>Precision = 10 ÷ 50 = 20%</h3><p>Somente 20% dos contratos sinalizados realmente cancelaram.</p></div>
+      </div>
+      <p class="small muted">Resultados out-of-fold no treino, agrupados por cliente. O threshold final ainda não foi escolhido.</p>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">10 • Conclusão parcial</div>
+      <h2>O MVP encontrou uma limitação útil: ainda falta sinal comportamental</h2>
+      <div class="grid-3">
+        <div class="card green"><h3>O que está sólido</h3><ul><li>evento e unidade definidos</li><li>linha temporal e corte</li><li>censura e Kaplan–Meier</li><li>split temporal com embargo</li><li>pipeline sem leakage</li></ul></div>
+        <div class="card orange"><h3>O que os resultados dizem</h3><ul><li>M1 pouco acrescentou a M0</li><li>Random Forest não criou discriminação</li><li>threshold muda a decisão, não cria sinal</li><li>precision próxima da prevalência</li></ul></div>
+        <div class="card red"><h3>O que não pode ser afirmado</h3><ul><li>não há modelo pronto para produção</li><li>não há threshold aprovado</li><li>associação não é causalidade</li><li>retenção ainda não foi testada</li></ul></div>
+      </div>
+      <p class="statement push">Resultado negativo não é ausência de resultado: ele indica que <strong>cadastro e contrato não bastam</strong> para operacionalizar a hipótese de enfraquecimento do relacionamento.</p>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">11 • Próximos passos</div>
+      <h2>Construir M2 com comportamento observado antes da previsão</h2>
+      <div class="grid-2">
+        <div class="card teal">
+          <h3>Features transacionais</h3>
+          <ul><li>frequência e valor de transações</li><li>receita total, média e tendência mensal</li><li>dias desde a última transação</li><li>mix de canais e produtos</li></ul>
+        </div>
+        <div class="card orange">
+          <h3>Relacionamento do cliente</h3>
+          <ul><li>eventos nos três primeiros meses</li><li>produtos ativos na referência</li><li>cancelamentos anteriores à referência</li><li>evolução da carteira do cliente</li></ul>
+        </div>
+      </div>
+      <div class="roadmap push">
+        <div class="item done"><span class="tag">Feito</span><h3>Escopo</h3></div>
+        <div class="item done"><span class="tag">Feito</span><h3>Sobrevivência</h3></div>
+        <div class="item done"><span class="tag">Feito</span><h3>M0 / M1</h3></div>
+        <div class="item now"><span class="tag">Agora</span><h3>M2 comportamental</h3></div>
+        <div class="item next"><span class="tag">Depois</span><h3>Validação e decisão</h3></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="eyebrow">12 • Fechamento</div>
+      <h2>O que quero validar com a mentoria</h2>
+      <div class="grid-2">
+        <div class="card"><h3>Formulação</h3><p>A janela de 3 meses e o horizonte de 6 meses representam uma decisão acionável?</p></div>
+        <div class="card"><h3>Validação</h3><p>O desenho de coortes e embargo está adequado para este horizonte?</p></div>
+        <div class="card"><h3>Negócio</h3><p>Qual capacidade de atuação e custo dos erros devem orientar o threshold?</p></div>
+        <div class="card"><h3>Próximo experimento</h3><p>Quais sinais comportamentais priorizar no M2 para testar a hipótese central?</p></div>
+      </div>
+      <p class="statement push">Hoje apresento um <strong>MVP metodológico reproduzível</strong>: o problema está formulado, os riscos temporais estão controlados e os baselines mostraram exatamente onde o projeto precisa ganhar informação.</p>
+    </section>
+  </main>
+
+  <div class="controls" aria-label="Navegação da apresentação">
+    <button id="prev" title="Slide anterior">←</button>
+    <span id="counter">1 / 13</span>
+    <button id="next" title="Próximo slide">→</button>
+    <button id="full" title="Tela cheia">⛶</button>
+  </div>
+  <div class="progress" id="progress"></div>
+
+  <script>
+    const slides = [...document.querySelectorAll('.slide')];
+    const counter = document.getElementById('counter');
+    const progress = document.getElementById('progress');
+    let current = 0;
+
+    function show(index) {
+      current = Math.max(0, Math.min(index, slides.length - 1));
+      slides.forEach((slide, i) => slide.classList.toggle('active', i === current));
+      counter.textContent = `${current + 1} / ${slides.length}`;
+      progress.style.width = `${((current + 1) / slides.length) * 100}%`;
+      history.replaceState(null, '', `#${current + 1}`);
+    }
+
+    document.getElementById('prev').addEventListener('click', () => show(current - 1));
+    document.getElementById('next').addEventListener('click', () => show(current + 1));
+    document.getElementById('full').addEventListener('click', () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    });
+    document.addEventListener('keydown', event => {
+      if (['ArrowRight', 'PageDown', ' '].includes(event.key)) show(current + 1);
+      if (['ArrowLeft', 'PageUp'].includes(event.key)) show(current - 1);
+      if (event.key === 'Home') show(0);
+      if (event.key === 'End') show(slides.length - 1);
+      if (event.key.toLowerCase() === 'f') document.getElementById('full').click();
+    });
+
+    const hashSlide = Number(location.hash.replace('#', '')) - 1;
+    show(Number.isInteger(hashSlide) && hashSlide >= 0 ? hashSlide : 0);
+  </script>
+</body>
+</html>
